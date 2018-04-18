@@ -38,3 +38,21 @@ def haversine_km(a_lat, a_lng, b_lat, b_lng) -> float:
     h = (math.sin(dlat / 2) ** 2 +
          math.cos(math.radians(a_lat)) * math.cos(math.radians(b_lat)) * math.sin(dlng / 2) ** 2)
     return 2 * r * math.asin(math.sqrt(h))
+
+
+
+def add_customer(conn, name, email, phone=None, account_type="standard") -> int:
+    cur = conn.execute(
+        "INSERT INTO customers (name, email, phone, account_type, created_at) VALUES (?, ?, ?, ?, ?)",
+        (name, email, phone, account_type, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_customer(conn, customer_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM customers WHERE id = ?", (customer_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def customers(conn) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM customers ORDER BY name")]
