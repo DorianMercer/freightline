@@ -56,3 +56,16 @@ def get_customer(conn, customer_id) -> Optional[Dict]:
 
 def customers(conn) -> List[Dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM customers ORDER BY name")]
+
+
+
+def add_zone(conn, code, name, surcharge_cents=0) -> int:
+    cur = conn.execute("INSERT INTO zones (code, name, surcharge_cents) VALUES (?, ?, ?)",
+                       (code, name, surcharge_cents))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_zone(conn, zone_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM zones WHERE id = ?", (zone_id,)).fetchone()
+    return dict(row) if row else None
