@@ -69,3 +69,16 @@ def add_zone(conn, code, name, surcharge_cents=0) -> int:
 def get_zone(conn, zone_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM zones WHERE id = ?", (zone_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_depot(conn, name, lat, lng, zone_id=None) -> int:
+    cur = conn.execute("INSERT INTO depots (name, zone_id, lat, lng) VALUES (?, ?, ?, ?)",
+                       (name, zone_id, lat, lng))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_depot(conn, depot_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM depots WHERE id = ?", (depot_id,)).fetchone()
+    return dict(row) if row else None

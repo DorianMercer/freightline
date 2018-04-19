@@ -1,0 +1,7 @@
+CREATE TABLE depots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  zone_id INTEGER REFERENCES zones(id),
+  lat REAL NOT NULL,
+  lng REAL NOT NULL
+);
