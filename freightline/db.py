@@ -93,3 +93,17 @@ def add_carrier(conn, name, scac=None, mode="road") -> int:
 
 def carriers(conn) -> List[Dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM carriers ORDER BY name")]
+
+
+
+def add_vehicle(conn, carrier_id, plate, capacity_kg, vtype="van") -> int:
+    cur = conn.execute(
+        "INSERT INTO vehicles (carrier_id, plate, vtype, capacity_kg) VALUES (?, ?, ?, ?)",
+        (carrier_id, plate, vtype, capacity_kg))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_vehicle(conn, vehicle_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM vehicles WHERE id = ?", (vehicle_id,)).fetchone()
+    return dict(row) if row else None
