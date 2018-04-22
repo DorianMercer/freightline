@@ -107,3 +107,12 @@ def add_vehicle(conn, carrier_id, plate, capacity_kg, vtype="van") -> int:
 def get_vehicle(conn, vehicle_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM vehicles WHERE id = ?", (vehicle_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_driver(conn, carrier_id, name, license_no=None, phone=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO drivers (carrier_id, name, license_no, phone) VALUES (?, ?, ?, ?)",
+        (carrier_id, name, license_no, phone))
+    conn.commit()
+    return cur.lastrowid
