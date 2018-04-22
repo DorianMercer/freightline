@@ -82,3 +82,37 @@ def add_depot(conn, name, lat, lng, zone_id=None) -> int:
 def get_depot(conn, depot_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM depots WHERE id = ?", (depot_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_carrier(conn, name, scac=None, mode="road") -> int:
+    cur = conn.execute("INSERT INTO carriers (name, scac, mode) VALUES (?, ?, ?)", (name, scac, mode))
+    conn.commit()
+    return cur.lastrowid
+
+
+def carriers(conn) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM carriers ORDER BY name")]
+
+
+
+def add_vehicle(conn, carrier_id, plate, capacity_kg, vtype="van") -> int:
+    cur = conn.execute(
+        "INSERT INTO vehicles (carrier_id, plate, vtype, capacity_kg) VALUES (?, ?, ?, ?)",
+        (carrier_id, plate, vtype, capacity_kg))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_vehicle(conn, vehicle_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM vehicles WHERE id = ?", (vehicle_id,)).fetchone()
+    return dict(row) if row else None
+
+
+
+def add_driver(conn, carrier_id, name, license_no=None, phone=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO drivers (carrier_id, name, license_no, phone) VALUES (?, ?, ?, ?)",
+        (carrier_id, name, license_no, phone))
+    conn.commit()
+    return cur.lastrowid
