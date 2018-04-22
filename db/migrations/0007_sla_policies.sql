@@ -1,0 +1,6 @@
+CREATE TABLE sla_policies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  max_hours INTEGER NOT NULL,
+  multiplier REAL NOT NULL DEFAULT 1.0
+);

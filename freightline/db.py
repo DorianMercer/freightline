@@ -116,3 +116,16 @@ def add_driver(conn, carrier_id, name, license_no=None, phone=None) -> int:
         (carrier_id, name, license_no, phone))
     conn.commit()
     return cur.lastrowid
+
+
+
+def add_sla(conn, name, max_hours, multiplier=1.0) -> int:
+    cur = conn.execute("INSERT INTO sla_policies (name, max_hours, multiplier) VALUES (?, ?, ?)",
+                       (name, max_hours, multiplier))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_sla(conn, sla_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM sla_policies WHERE id = ?", (sla_id,)).fetchone()
+    return dict(row) if row else None
