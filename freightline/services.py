@@ -17,7 +17,7 @@ WEIGHT_PER_KG_CENTS = 5
 
 def quote_amount(distance_km, weight_kg, surcharge_cents, sla_multiplier=1.0):
     base = int(distance_km * BASE_PER_KM_CENTS) + int(weight_kg * WEIGHT_PER_KG_CENTS) + surcharge_cents
-    return int(round(base * sla_multiplier))
+    return int(round(base * sla_multiplier))  # SLA multiplier applied last
 
 
 def make_quote(conn, customer_id, origin_zone_id, dest_zone_id, weight_kg, distance_km, sla_id=None):
