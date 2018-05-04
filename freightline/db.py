@@ -129,3 +129,30 @@ def add_sla(conn, name, max_hours, multiplier=1.0) -> int:
 def get_sla(conn, sla_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM sla_policies WHERE id = ?", (sla_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_quote(conn, customer_id, origin_zone_id, dest_zone_id, weight_kg, amount_cents) -> int:
+    cur = conn.execute(
+        "INSERT INTO quotes (customer_id, origin_zone_id, dest_zone_id, weight_kg, amount_cents, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (customer_id, origin_zone_id, dest_zone_id, weight_kg, amount_cents, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def add_quote_line(conn, quote_id, label, amount_cents) -> int:
+    cur = conn.execute("INSERT INTO quote_lines (quote_id, label, amount_cents) VALUES (?, ?, ?)",
+                       (quote_id, label, amount_cents))
+    conn.commit()
+    return cur.lastrowid
+
+
+def quote_lines(conn, quote_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM quote_lines WHERE quote_id = ? ORDER BY id", (quote_id,))]
+
+
+def accept_quote(conn, quote_id) -> None:
+    conn.execute("UPDATE quotes SET status = 'accepted' WHERE id = ?", (quote_id,))
+    conn.commit()

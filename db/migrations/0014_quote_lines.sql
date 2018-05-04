@@ -1,0 +1,6 @@
+CREATE TABLE quote_lines (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quote_id INTEGER NOT NULL REFERENCES quotes(id),
+  label TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL
+);
