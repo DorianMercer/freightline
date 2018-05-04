@@ -188,3 +188,17 @@ def set_shipment_status(conn, shipment_id, status) -> None:
 def shipments_by_status(conn, status) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM shipments WHERE status = ? ORDER BY created_at DESC", (status,))]
+
+
+
+def add_item(conn, shipment_id, description, qty=1, weight_kg=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO shipment_items (shipment_id, description, qty, weight_kg) VALUES (?, ?, ?, ?)",
+        (shipment_id, description, qty, weight_kg))
+    conn.commit()
+    return cur.lastrowid
+
+
+def shipment_items(conn, shipment_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM shipment_items WHERE shipment_id = ?", (shipment_id,))]
