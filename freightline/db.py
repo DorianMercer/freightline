@@ -202,3 +202,49 @@ def add_item(conn, shipment_id, description, qty=1, weight_kg=0) -> int:
 def shipment_items(conn, shipment_id) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM shipment_items WHERE shipment_id = ?", (shipment_id,))]
+
+
+
+def add_route(conn, depot_id, run_date, vehicle_id=None, driver_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO routes (depot_id, vehicle_id, driver_id, run_date) VALUES (?, ?, ?, ?)",
+        (depot_id, vehicle_id, driver_id, run_date))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_route(conn, route_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM routes WHERE id = ?", (route_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_route_status(conn, route_id, status) -> None:
+    conn.execute("UPDATE routes SET status = ? WHERE id = ?", (status, route_id))
+    conn.commit()
+
+
+def set_route_total(conn, route_id, total_km) -> None:
+    conn.execute("UPDATE routes SET total_km = ? WHERE id = ?", (total_km, route_id))
+    conn.commit()
+
+
+
+def add_stop(conn, route_id, shipment_id, seq) -> int:
+    cur = conn.execute("INSERT INTO route_stops (route_id, shipment_id, seq) VALUES (?, ?, ?)",
+                       (route_id, shipment_id, seq))
+    conn.commit()
+    return cur.lastrowid
+
+
+def route_stops(conn, route_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT rs.*, s.tracking_no, s.weight_kg, s.dest_lat, s.dest_lng FROM route_stops rs "
+        "JOIN shipments s ON rs.shipment_id = s.id WHERE rs.route_id = ? ORDER BY rs.seq", (route_id,))
+    return [dict(r) for r in rows]
+
+
+def route_load_kg(conn, route_id) -> float:
+    row = conn.execute(
+        "SELECT COALESCE(SUM(s.weight_kg), 0) AS load FROM route_stops rs "
+        "JOIN shipments s ON rs.shipment_id = s.id WHERE rs.route_id = ?", (route_id,)).fetchone()
+    return float(row["load"])
