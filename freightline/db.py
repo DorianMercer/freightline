@@ -202,3 +202,27 @@ def add_item(conn, shipment_id, description, qty=1, weight_kg=0) -> int:
 def shipment_items(conn, shipment_id) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM shipment_items WHERE shipment_id = ?", (shipment_id,))]
+
+
+
+def add_route(conn, depot_id, run_date, vehicle_id=None, driver_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO routes (depot_id, vehicle_id, driver_id, run_date) VALUES (?, ?, ?, ?)",
+        (depot_id, vehicle_id, driver_id, run_date))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_route(conn, route_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM routes WHERE id = ?", (route_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_route_status(conn, route_id, status) -> None:
+    conn.execute("UPDATE routes SET status = ? WHERE id = ?", (status, route_id))
+    conn.commit()
+
+
+def set_route_total(conn, route_id, total_km) -> None:
+    conn.execute("UPDATE routes SET total_km = ? WHERE id = ?", (total_km, route_id))
+    conn.commit()
