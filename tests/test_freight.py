@@ -21,4 +21,9 @@ check(len(db.quote_lines(conn, q)) == 3, "quote has linehaul, weight and surchar
 base = services.quote_amount(100.0, 10.0, 0, 1.0)
 check(base == 100 * 8 + 10 * 5, "quote pricing formula")
 
+s = db.add_shipment(conn, "FL0001", cust, zo, zd, 50.0, dest_lat=40.7, dest_lng=-73.9, sla_id=sla, quoted_cents=amount)
+db.add_item(conn, s, "Pallet of goods", 2, 50.0)
+check(db.shipment_by_tracking(conn, "FL0001")["id"] == s, "lookup by tracking number")
+check(len(db.shipment_items(conn, s)) == 1, "shipment item recorded")
+
 print("all tests passed")
