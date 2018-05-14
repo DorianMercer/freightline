@@ -226,3 +226,25 @@ def set_route_status(conn, route_id, status) -> None:
 def set_route_total(conn, route_id, total_km) -> None:
     conn.execute("UPDATE routes SET total_km = ? WHERE id = ?", (total_km, route_id))
     conn.commit()
+
+
+
+def add_stop(conn, route_id, shipment_id, seq) -> int:
+    cur = conn.execute("INSERT INTO route_stops (route_id, shipment_id, seq) VALUES (?, ?, ?)",
+                       (route_id, shipment_id, seq))
+    conn.commit()
+    return cur.lastrowid
+
+
+def route_stops(conn, route_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT rs.*, s.tracking_no, s.weight_kg, s.dest_lat, s.dest_lng FROM route_stops rs "
+        "JOIN shipments s ON rs.shipment_id = s.id WHERE rs.route_id = ? ORDER BY rs.seq", (route_id,))
+    return [dict(r) for r in rows]
+
+
+def route_load_kg(conn, route_id) -> float:
+    row = conn.execute(
+        "SELECT COALESCE(SUM(s.weight_kg), 0) AS load FROM route_stops rs "
+        "JOIN shipments s ON rs.shipment_id = s.id WHERE rs.route_id = ?", (route_id,)).fetchone()
+    return float(row["load"])
