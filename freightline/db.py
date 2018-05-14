@@ -156,3 +156,49 @@ def quote_lines(conn, quote_id) -> List[Dict]:
 def accept_quote(conn, quote_id) -> None:
     conn.execute("UPDATE quotes SET status = 'accepted' WHERE id = ?", (quote_id,))
     conn.commit()
+
+
+
+def add_shipment(conn, tracking_no, customer_id, origin_zone_id, dest_zone_id, weight_kg,
+                 dest_lat=None, dest_lng=None, sla_id=None, quoted_cents=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO shipments (tracking_no, customer_id, origin_zone_id, dest_zone_id, weight_kg, "
+        "dest_lat, dest_lng, sla_id, quoted_cents, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (tracking_no, customer_id, origin_zone_id, dest_zone_id, weight_kg, dest_lat, dest_lng,
+         sla_id, quoted_cents, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_shipment(conn, shipment_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM shipments WHERE id = ?", (shipment_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def shipment_by_tracking(conn, tracking_no) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM shipments WHERE tracking_no = ?", (tracking_no,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_shipment_status(conn, shipment_id, status) -> None:
+    conn.execute("UPDATE shipments SET status = ? WHERE id = ?", (status, shipment_id))
+    conn.commit()
+
+
+def shipments_by_status(conn, status) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM shipments WHERE status = ? ORDER BY created_at DESC", (status,))]
+
+
+
+def add_item(conn, shipment_id, description, qty=1, weight_kg=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO shipment_items (shipment_id, description, qty, weight_kg) VALUES (?, ?, ?, ?)",
+        (shipment_id, description, qty, weight_kg))
+    conn.commit()
+    return cur.lastrowid
+
+
+def shipment_items(conn, shipment_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM shipment_items WHERE shipment_id = ?", (shipment_id,))]

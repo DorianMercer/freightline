@@ -1,0 +1,7 @@
+CREATE TABLE shipment_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shipment_id INTEGER NOT NULL REFERENCES shipments(id),
+  description TEXT NOT NULL,
+  qty INTEGER NOT NULL DEFAULT 1,
+  weight_kg REAL NOT NULL DEFAULT 0
+);
