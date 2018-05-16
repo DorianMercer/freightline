@@ -48,7 +48,7 @@ def assign_to_route(conn, route_id, shipment_id):
         vehicle = db.get_vehicle(conn, route["vehicle_id"])
         used = db.route_load_kg(conn, route_id)
         if used + ship["weight_kg"] > vehicle["capacity_kg"]:
-            raise CapacityError("vehicle %s over capacity (%.0f + %.0f > %.0f kg)" % (
+            raise CapacityError("vehicle %s over capacity on route (%.0f + %.0f > %.0f kg)" % (
                 vehicle["plate"], used, ship["weight_kg"], vehicle["capacity_kg"]))
     seq = len(db.route_stops(conn, route_id)) + 1
     stop = db.add_stop(conn, route_id, shipment_id, seq)
