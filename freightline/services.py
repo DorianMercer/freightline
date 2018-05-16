@@ -34,3 +34,24 @@ def make_quote(conn, customer_id, origin_zone_id, dest_zone_id, weight_kg, dista
     if surcharge:
         db.add_quote_line(conn, quote, "zone surcharge", surcharge)
     return quote, amount
+
+
+
+def assign_to_route(conn, route_id, shipment_id):
+    route = db.get_route(conn, route_id)
+    if not route:
+        raise ValueError("unknown route")
+    ship = db.get_shipment(conn, shipment_id)
+    if not ship:
+        raise ValueError("unknown shipment")
+    if route["vehicle_id"]:
+        vehicle = db.get_vehicle(conn, route["vehicle_id"])
+        used = db.route_load_kg(conn, route_id)
+        if used + ship["weight_kg"] > vehicle["capacity_kg"]:
+            raise CapacityError("vehicle %s over capacity on route (%.0f + %.0f > %.0f kg)" % (
+                vehicle["plate"], used, ship["weight_kg"], vehicle["capacity_kg"]))
+    seq = len(db.route_stops(conn, route_id)) + 1
+    stop = db.add_stop(conn, route_id, shipment_id, seq)
+    db.set_shipment_status(conn, shipment_id, "assigned")
+    db.log_tracking(conn, shipment_id, "assigned", "route %d" % route_id)
+    return stop
