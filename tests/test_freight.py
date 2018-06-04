@@ -26,4 +26,14 @@ db.add_item(conn, s, "Pallet of goods", 2, 50.0)
 check(db.shipment_by_tracking(conn, "FL0001")["id"] == s, "lookup by tracking number")
 check(len(db.shipment_items(conn, s)) == 1, "shipment item recorded")
 
+route = db.add_route(conn, depot, "2018-06-01", vehicle_id=veh)
+services.assign_to_route(conn, route, s)
+check(db.get_shipment(conn, s)["status"] == "assigned", "shipment assigned")
+big = db.add_shipment(conn, "FL0002", cust, zo, zd, 2000.0, dest_lat=41.0, dest_lng=-73.0)
+try:
+    services.assign_to_route(conn, route, big)
+    check(False, "over-capacity assignment should fail")
+except services.CapacityError:
+    pass
+
 print("all tests passed")
