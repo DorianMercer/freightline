@@ -55,3 +55,35 @@ def assign_to_route(conn, route_id, shipment_id):
     db.set_shipment_status(conn, shipment_id, "assigned")
     db.log_tracking(conn, shipment_id, "assigned", "route %d" % route_id)
     return stop
+
+
+
+def sequence_stops(depot, stops):
+    """Nearest-neighbour ordering from the depot over haversine distances.
+
+    Returns the ordered stops and the total route distance in km. A greedy but
+    effective heuristic for the travelling-salesman delivery ordering.
+    """
+    remaining = list(stops)
+    order = []
+    total = 0.0
+    cur_lat, cur_lng = depot["lat"], depot["lng"]
+    while remaining:
+        nxt = min(remaining, key=lambda s: db.haversine_km(cur_lat, cur_lng, s["dest_lat"], s["dest_lng"]))
+        total += db.haversine_km(cur_lat, cur_lng, nxt["dest_lat"], nxt["dest_lng"])
+        order.append(nxt)
+        remaining.remove(nxt)
+        cur_lat, cur_lng = nxt["dest_lat"], nxt["dest_lng"]
+    return order, round(total, 2)
+
+
+def optimise_route(conn, route_id):
+    route = db.get_route(conn, route_id)
+    depot = db.get_depot(conn, route["depot_id"])
+    stops = db.route_stops(conn, route_id)
+    ordered, total = sequence_stops(depot, stops)
+    for seq, stop in enumerate(ordered, start=1):
+        conn.execute("UPDATE route_stops SET seq = ? WHERE id = ?", (seq, stop["id"]))
+    db.set_route_total(conn, route_id, total)
+    conn.commit()
+    return total
