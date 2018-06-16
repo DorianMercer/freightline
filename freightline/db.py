@@ -260,3 +260,27 @@ def log_tracking(conn, shipment_id, kind, detail="") -> None:
 def tracking_history(conn, shipment_id) -> List[Dict]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM tracking_events WHERE shipment_id = ? ORDER BY id", (shipment_id,))]
+
+
+
+def create_invoice(conn, customer_id, shipment_id, amount_cents) -> int:
+    cur = conn.execute(
+        "INSERT INTO invoices (customer_id, shipment_id, amount_cents, created_at) VALUES (?, ?, ?, ?)",
+        (customer_id, shipment_id, amount_cents, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def open_invoices(conn) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT i.*, c.name AS customer FROM invoices i JOIN customers c ON i.customer_id = c.id "
+        "WHERE i.status = 'open' ORDER BY i.id DESC")
+    return [dict(r) for r in rows]
+
+
+def pay_invoice(conn, invoice_id, method="invoice") -> None:
+    inv = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    conn.execute("INSERT INTO payments (invoice_id, amount_cents, method, at) VALUES (?, ?, ?, ?)",
+                 (invoice_id, inv["amount_cents"], method, _now()))
+    conn.execute("UPDATE invoices SET status = 'paid' WHERE id = ?", (invoice_id,))
+    conn.commit()
