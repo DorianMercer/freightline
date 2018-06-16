@@ -46,4 +46,14 @@ ordered = db.route_stops(conn, r2)
 check(ordered[0]["tracking_no"] == "FL0003", "nearest stop sequenced first")
 check(total > 0, "route distance computed")
 
+services.advance(conn, s, "picked_up")
+services.advance(conn, s, "in_transit")
+check(db.get_shipment(conn, s)["status"] == "in_transit", "status advanced")
+try:
+    services.advance(conn, s, "created")
+    check(False, "backwards transition should fail")
+except services.TransitionError:
+    pass
+check(len(db.tracking_history(conn, s)) >= 3, "tracking history logged")
+
 print("all tests passed")
