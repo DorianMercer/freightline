@@ -36,4 +36,14 @@ try:
 except services.CapacityError:
     pass
 
+s2 = db.add_shipment(conn, "FL0003", cust, zo, zd, 10.0, dest_lat=40.1, dest_lng=-74.1)
+s3 = db.add_shipment(conn, "FL0004", cust, zo, zd, 10.0, dest_lat=41.5, dest_lng=-72.0)
+r2 = db.add_route(conn, depot, "2018-06-02")
+db.add_stop(conn, r2, s3, 1)
+db.add_stop(conn, r2, s2, 2)
+total = services.optimise_route(conn, r2)
+ordered = db.route_stops(conn, r2)
+check(ordered[0]["tracking_no"] == "FL0003", "nearest stop sequenced first")
+check(total > 0, "route distance computed")
+
 print("all tests passed")
