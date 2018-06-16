@@ -87,3 +87,21 @@ def optimise_route(conn, route_id):
     db.set_route_total(conn, route_id, total)
     conn.commit()
     return total
+
+
+
+FLOW = ["created", "assigned", "picked_up", "in_transit", "out_for_delivery", "delivered"]
+
+
+def advance(conn, shipment_id, to_status, detail=""):
+    ship = db.get_shipment(conn, shipment_id)
+    if not ship:
+        raise ValueError("unknown shipment")
+    if to_status not in FLOW:
+        raise TransitionError("unknown status: %s" % to_status)
+    cur = FLOW.index(ship["status"]) if ship["status"] in FLOW else -1
+    if FLOW.index(to_status) <= cur:
+        raise TransitionError("cannot move %s -> %s" % (ship["status"], to_status))
+    db.set_shipment_status(conn, shipment_id, to_status)
+    db.log_tracking(conn, shipment_id, to_status, detail)
+    return to_status

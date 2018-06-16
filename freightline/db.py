@@ -248,3 +248,15 @@ def route_load_kg(conn, route_id) -> float:
         "SELECT COALESCE(SUM(s.weight_kg), 0) AS load FROM route_stops rs "
         "JOIN shipments s ON rs.shipment_id = s.id WHERE rs.route_id = ?", (route_id,)).fetchone()
     return float(row["load"])
+
+
+
+def log_tracking(conn, shipment_id, kind, detail="") -> None:
+    conn.execute("INSERT INTO tracking_events (shipment_id, kind, detail, at) VALUES (?, ?, ?, ?)",
+                 (shipment_id, kind, detail, _now()))
+    conn.commit()
+
+
+def tracking_history(conn, shipment_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM tracking_events WHERE shipment_id = ? ORDER BY id", (shipment_id,))]
