@@ -115,9 +115,3 @@ def bill_on_delivery(conn, shipment_id):
     if ship["status"] != "delivered":
         raise TransitionError("shipment not delivered yet")
     return db.create_invoice(conn, ship["customer_id"], shipment_id, ship["quoted_cents"])
-
-
-def bill_on_pickup(conn, shipment_id):
-    # experiment: bill at pickup instead of delivery
-    ship = db.get_shipment(conn, shipment_id)
-    return db.create_invoice(conn, ship["customer_id"], shipment_id, ship["quoted_cents"])
