@@ -105,3 +105,13 @@ def advance(conn, shipment_id, to_status, detail=""):
     db.set_shipment_status(conn, shipment_id, to_status)
     db.log_tracking(conn, shipment_id, to_status, detail)
     return to_status
+
+
+
+def bill_on_delivery(conn, shipment_id):
+    ship = db.get_shipment(conn, shipment_id)
+    if not ship:
+        raise ValueError("unknown shipment")
+    if ship["status"] != "delivered":
+        raise TransitionError("shipment not delivered yet")
+    return db.create_invoice(conn, ship["customer_id"], shipment_id, ship["quoted_cents"])
