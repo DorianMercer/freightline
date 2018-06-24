@@ -284,3 +284,16 @@ def pay_invoice(conn, invoice_id, method="invoice") -> None:
                  (invoice_id, inv["amount_cents"], method, _now()))
     conn.execute("UPDATE invoices SET status = 'paid' WHERE id = ?", (invoice_id,))
     conn.commit()
+
+
+
+def stats(conn) -> Dict:
+    def one(sql):
+        return conn.execute(sql).fetchone()[0]
+    return {
+        "shipments": one("SELECT COUNT(*) FROM shipments"),
+        "in_transit": one("SELECT COUNT(*) FROM shipments WHERE status='in_transit'"),
+        "delivered": one("SELECT COUNT(*) FROM shipments WHERE status='delivered'"),
+        "open_invoices": one("SELECT COUNT(*) FROM invoices WHERE status='open'"),
+        "revenue_due": one("SELECT COALESCE(SUM(amount_cents),0) FROM invoices WHERE status='open'"),
+    }
