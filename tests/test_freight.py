@@ -56,4 +56,11 @@ except services.TransitionError:
     pass
 check(len(db.tracking_history(conn, s)) >= 3, "tracking history logged")
 
+services.advance(conn, s, "out_for_delivery")
+services.advance(conn, s, "delivered")
+inv = services.bill_on_delivery(conn, s)
+check(len(db.open_invoices(conn)) == 1, "invoice opened on delivery")
+db.pay_invoice(conn, inv)
+check(len(db.open_invoices(conn)) == 0, "invoice paid")
+
 print("all tests passed")
