@@ -63,4 +63,8 @@ check(len(db.open_invoices(conn)) == 1, "invoice opened on delivery")
 db.pay_invoice(conn, inv)
 check(len(db.open_invoices(conn)) == 0, "invoice paid")
 
+st = db.stats(conn)
+check(st["shipments"] >= 1, "stats shipments")
+check(st["delivered"] >= 1, "stats delivered")
+
 print("all tests passed")
