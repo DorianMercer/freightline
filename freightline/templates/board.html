@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dispatch board</h1>
+<div class="kpi-grid">
+<div class="kpi k-amber"><span class="ico">&#128230;</span><div><div class="label">Shipments</div><div class="value">{{ stats.shipments }}</div></div></div>
+<div class="kpi k-blue"><span class="ico">&#128666;</span><div><div class="label">In transit</div><div class="value">{{ stats.in_transit }}</div></div></div>
+<div class="kpi k-green"><span class="ico">&#9989;</span><div><div class="label">Delivered</div><div class="value">{{ stats.delivered }}</div></div></div>
+<div class="kpi k-slate"><span class="ico">&#129534;</span><div><div class="label">Open invoices</div><div class="value">{{ stats.open_invoices }}</div></div></div>
+</div>
+<div class="panel"><h2>In transit</h2><table class="data">
+{% for s in shipments %}<tr><td class="mono">{{ s.tracking_no }}</td><td>{{ s.weight_kg }} kg</td><td><span class="badge s-{{ s.status }}">{{ s.status }}</span></td></tr>{% endfor %}
+</table></div>
+{% endblock %}
