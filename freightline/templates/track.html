@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Tracking {{ ship.tracking_no }}</h1>
+<div class="panel"><table class="data">
+{% for e in history %}<tr><td>{{ e.at[11:16] }}</td><td><span class="badge s-{{ e.kind }}">{{ e.kind }}</span></td><td>{{ e.detail }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
